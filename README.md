@@ -7,6 +7,8 @@
 | 技能 | 用途 | 运行环境 |
 | --- | --- | --- |
 | [mp3-to-leadsheet](skills/mp3-to-leadsheet/SKILL.md) | 从本地音频制作钢琴弹唱谱，导出原调与降全音 PDF、MusicXML、和弦手型谱和离线跟唱播放器 | [macOS / Linux，支持纯 CPU](skills/mp3-to-leadsheet/references/runtime.md) |
+| [cross-model-discuss](skills/cross-model-discuss/SKILL.md) | 统一 Gemini 与 GPT 的跨模型协作、默认模型/Effort 锁定、证据分级与双向红队讨论收敛规范 | T3 Code 多模型环境（`delegate_task` / `t3_thread_send`） |
+| [feishu-doc-anti-ai-style](skills/feishu-doc-anti-ai-style/SKILL.md) | 文档与飞书画板的反 AI 味写作规范、图表/表格选型路由与极简画板约束 | 通用文档；飞书画板校验需 `lark-cli` 与 `@larksuite/whiteboard-cli` |
 
 ## 在 Codex 中安装
 
