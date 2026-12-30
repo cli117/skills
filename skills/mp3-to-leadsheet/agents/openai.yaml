@@ -1,0 +1,4 @@
+interface:
+  display_name: "MP3 钢琴弹唱谱"
+  short_description: "从 MP3 制作人声与钢琴合谱、同步跟唱播放器，另附整体降全音版"
+  default_prompt: "使用 $mp3-to-leadsheet 处理我提供的 MP3，生成原调弹唱谱、跟唱播放器和另存的降全音弹唱谱。"

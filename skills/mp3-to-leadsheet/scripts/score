@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+runtime="${LEADSHEET_RUNTIME:-$HOME/.local/share/mp3-to-leadsheet}"
+scripts="$(cd "$(dirname "$0")" && pwd)"
+python="$runtime/venv/bin/python"
+if [[ "$OSTYPE" == darwin* ]]; then
+    PATH="/opt/homebrew/bin:$PATH"
+fi
+export PATH="$runtime/lilypond/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1
+
+case "${1:-}" in
+    doctor|setup) exec /bin/bash "$scripts/setup.sh" "$runtime" "$@" ;;
+esac
+if [[ ! -x "$python" ]]; then
+    echo "请执行 \"$0\" doctor 检查运行环境，详见 $scripts/../references/runtime.md" >&2
+    exit 1
+fi
+export HF_HUB_OFFLINE=1
+exec "$python" "$scripts/run.py" "$@"

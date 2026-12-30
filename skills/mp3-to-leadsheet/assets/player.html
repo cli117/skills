@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f0f6f5">
+<title>跟唱练习</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153d43;--sea:#08666a;--tide:#138a88;--mute:#536f73;--pale:#e5f3ef;--line:#d8e6e3;--paper:#fff;--bg:#f0f6f5}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,calc(100% - 60px));margin:0 auto 6vh}
+header,.tools,.controls,.set,.steps,form,.caption,.loop,.listen,.speed,.jump,.readout,.brand{display:flex;align-items:center}
+header,.caption,.tools,.controls{justify-content:space-between}
+header{padding:28px 2px 20px;gap:12px}
+.brand{gap:12px}
+h1{font-size:24px;line-height:1.3;letter-spacing:.03em;margin:0;font-weight:650}
+.logo{background:var(--sea);color:white;border-radius:11px;width:40px;height:40px;display:grid;place-items:center}
+header small,.caption{font-size:13px;color:var(--mute)}
+header small{display:flex;align-items:center;gap:10px;font-weight:500}
+header small i{width:3px;height:3px;border-radius:50%;background:#82a29e}
+button,input{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+button{border:0;background:none;cursor:pointer;font-weight:550;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:6px;border-radius:8px;height:34px;padding:0 11px;transition:background-color .15s,color .15s;touch-action:manipulation}
+button:hover{background:var(--pale);color:var(--sea)}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #5fbeba;outline-offset:2px}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo svg{width:28px;height:28px}
+.dock{position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg)}
+.panel{background:var(--paper);padding:0 21px;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 16px #173f4208}
+.tools,.controls{gap:18px;padding:16px 0}
+.controls{gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.piano,.volume,.harmony{display:flex;align-items:center}
+.piano{gap:9px;border-top:1px solid var(--line);padding:10px 0;font-size:13px}
+.piano button{height:34px;border:1px solid var(--line);color:var(--sea)}
+#piano[aria-pressed=true],#solo[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+#piano svg{width:19px;height:19px}
+.volume{gap:9px;color:var(--mute);margin:0 10px}
+.volume input{width:clamp(75px,12vw,146px);accent-color:var(--sea);cursor:pointer;margin:0;height:28px}
+.volume output{min-width:36px}
+.harmony{margin-left:auto;gap:4px}
+.harmony button{padding:0 5px;border:0}
+.harmony button:disabled{opacity:.48;cursor:default;background:transparent}
+#chord{font-size:17px;letter-spacing:.01em;font-weight:650;background:var(--pale);min-width:118px;gap:8px}
+#chord:hover{background:#d3ebe5}
+#chord svg{width:13px;height:13px;fill:currentColor;stroke:none}
+#chord[data-sounding=true]{background:var(--tide);color:#fff}
+#tones{color:var(--mute);font-size:12.5px;width:174px;word-spacing:.25em;white-space:pre;line-height:1.55;padding-left:10px}
+#register{font-size:11px;font-weight:500}
+#chartOpen{-webkit-tap-highlight-color:transparent;color:var(--sea);background:white;border:1px solid #b6d6d1;margin-left:6px}
+#chartOpen:hover{background:var(--pale)}
+html:has(#chart[open]){overflow:hidden}
+#chart{padding:0;width:min(910px,96vw);max-width:none;max-height:94dvh;border:0;color:var(--ink);border-radius:15px;box-shadow:0 15px 60px #0e292f33}
+#chart::backdrop{background:#0e2c32a6}
+.chartTop{padding:12px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;background:white}
+.chartTop strong{font-size:16px}
+.chartTop a{color:var(--sea);margin-left:auto;text-decoration:none;font-weight:600;white-space:nowrap}
+.chartTop a:hover{text-decoration:underline}
+.chartTop button{width:32px;padding:0;background:var(--pale)}
+#chartTip{font-size:13px;color:var(--mute)}
+.chartScroll{overflow:auto;max-height:calc(94dvh - 60px);overscroll-behavior:contain}
+#diagram{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:10px;padding:0 16px 18px}
+#diagram button{white-space:normal;display:flex;flex-direction:column;height:auto;padding:12px 7px;gap:2px;border:1px solid var(--line);border-radius:10px}
+#diagram img{width:100%;max-width:164px;mix-blend-mode:multiply}
+#diagram strong{font-size:17px}
+#diagram span{font-size:13px;line-height:1.4}
+#diagram span:first-of-type{color:var(--sea)}
+#diagram button[aria-pressed=true]{background:#d2f0e9;box-shadow:inset 0 0 0 2px #429891}
+.compactGuide{margin:12px 16px;font-size:13px;color:var(--mute);line-height:1.65}
+.brand{min-width:0}.logo,header small{flex:none}h1{overflow-wrap:anywhere}
+@media(max-width:685px){
+ .chartTop{gap:8px;padding:9px 10px}.chartTop strong{font-size:14px}.chartTop a{font-size:12px}
+ #chartTip{display:none}.chartScroll{max-height:calc(94dvh - 52px)}
+ #chartOpen{height:30px;padding:0 7px;font-size:12px;margin-left:0}#chartOpen svg{width:15px}
+ #diagram{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px 10px;gap:6px}
+ #diagram span{font-size:12px}
+}
+@media(max-width:405px){header small span:first-child,header small i{display:none}}
+.listen,.speed{background:#edf3f2;border-radius:10px;padding:3px;gap:2px;flex:none}
+.listen button,.speed button{color:var(--mute);height:32px;font-size:13px;min-width:54px}
+.listen button[aria-pressed=true],.speed button[aria-pressed=true]{background:var(--paper);color:var(--sea);box-shadow:0 1px 4px #0a494821;font-weight:650}
+.steps{gap:5px;flex:none}
+.steps button{width:32px;padding:0}
+.steps #play{height:46px;width:46px;color:white;background:var(--sea);border-radius:50%}
+.steps #play:hover{background:var(--tide)}
+#play svg{width:23px;height:23px;fill:currentColor;stroke:none}
+#play[aria-pressed=false] .pause,#play[aria-pressed=true] .play{display:none}
+.readout{flex:1;min-width:120px;gap:12px;font-size:13px;font-weight:550}
+#duration{color:var(--mute);font-weight:400}
+#seek{display:block;appearance:none;-webkit-appearance:none;cursor:pointer;background:transparent;width:100%;min-width:0;margin:0;height:28px;--done:0%}
+#seek::-webkit-slider-runnable-track{height:5px;border-radius:10px;background:linear-gradient(to right,var(--tide) var(--done),#dce9e7 var(--done))}
+#seek::-moz-range-track{height:5px;border-radius:10px;background:linear-gradient(to right,var(--tide) var(--done),#dce9e7 var(--done))}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:-4.5px;border-radius:50%;background:var(--sea);box-shadow:0 0 0 2px white}
+#seek::-moz-range-thumb{width:14px;height:14px;border:2px solid white;border-radius:50%;background:var(--sea)}
+.jump,.loop{gap:7px;white-space:nowrap;font-size:13px;color:var(--mute)}
+input[type=number]{width:48px;height:32px;text-align:center;appearance:textfield;-moz-appearance:textfield;border:1px solid #c8dad8;border-radius:7px;color:var(--ink);background:white;font-size:14px;font-weight:600}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.jump button{width:30px;padding:0;height:30px;color:var(--sea)}
+.set{flex:1;gap:5px;justify-content:center}
+.set span{color:var(--mute);font-size:13px;white-space:nowrap;margin-right:5px}
+.set button{min-width:34px;padding:0 9px;background:#f1f6f5;font-size:13px;height:31px}
+.set button:hover,.set button[aria-current=true]{background:var(--pale);color:var(--sea);box-shadow:inset 0 0 0 1px #84bfba}
+#loop{border:1px solid #c8dad8;height:32px;margin-right:3px;padding:0 9px}
+#loop[aria-pressed=true],.set button[aria-current=true]{background:var(--sea);color:white;border-color:var(--sea);box-shadow:none}
+.caption{gap:10px;padding:11px 3px}
+.caption a{display:inline-flex;gap:6px;align-items:center;color:var(--sea);text-decoration:none;font-weight:600;white-space:nowrap}
+.caption a:hover{text-decoration:underline}
+.caption>span{margin-right:auto}
+.caption button{flex:none}
+@media(max-width:620px){.caption>span{display:none}.caption a{margin-right:auto}}
+.caption button{font-size:13px;padding:0 5px;font-weight:500;height:28px}
+.caption button[aria-pressed=true]{color:var(--sea)}
+.check{width:14px;height:14px;display:inline-flex;justify-content:center;align-items:center;border-radius:4px;border:1px solid #94aaa9}
+.check svg{width:12px;height:12px;opacity:0;stroke-width:2.3}
+[aria-pressed=true] .check{background:var(--sea);border-color:var(--sea)}
+[aria-pressed=true] .check svg{color:white;opacity:1}
+#sheet{background:white;overflow:hidden;border:1px solid var(--line);border-radius:17px;padding:12px 0}
+.staff{position:relative;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#bdd4d0 transparent;border-left:4px solid transparent;transition:border-color .15s;padding:10px 3% 10px calc(3% - 4px)}
+.staff+.staff{border-top:1px solid #edf3f2}
+.staff.active{border-left-color:var(--tide)}
+.window{min-width:680px}
+#sheet.vocalOnly .window{aspect-ratio:var(--vocal);overflow:hidden}
+.line{position:relative;cursor:pointer;isolation:isolate;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.keys{position:absolute;pointer-events:none;transform:translateX(-50%);width:2.9%;border-radius:5px;background:#ffc2515e;box-shadow:inset 0 0 0 1px #d59122a1;mix-blend-mode:multiply}
+.line img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;pointer-events:none}
+.hit{position:absolute;z-index:1;border-radius:4px;mix-blend-mode:multiply;padding:0}
+.hit[aria-current=true]{background:#41bfad24;box-shadow:inset 0 -2px #15938a}
+.hit:not(:disabled):hover,.hit:focus-visible{background:#41bfad38;box-shadow:inset 0 -2px var(--sea)}
+.hit:disabled{cursor:default}
+.chosen,.bar,.pin{position:absolute;pointer-events:none}
+.chosen{inset:5% 0 3%;background:#70bdb91e;border-radius:5px;mix-blend-mode:multiply}
+.bar{top:9%;bottom:7%;width:clamp(12px,1.75%,20px);transform:translateX(-50%);border-radius:5px;background:#00b0aa24;mix-blend-mode:multiply}
+.pin{width:clamp(17px,2.25%,25px);aspect-ratio:1;border-radius:50%;background:#0dbab23d;border:2px solid var(--tide);transform:translate(-50%,-50%);mix-blend-mode:multiply}
+[hidden]{display:none!important}
+#message{margin:5px 0;padding:10px 16px;border-radius:9px;background:#fff1de;color:#753707}
+@media(max-width:960px){
+ #tones{width:auto;word-spacing:.18em}.volume{margin:0 3px}
+ main{width:calc(100% - 32px)}
+ .tools,.controls{gap:12px}
+ .set{gap:4px}.set button{min-width:30px;padding:0 7px}
+ .set span{display:none}.panel{padding:0 14px}
+ .speed button,.listen button{min-width:46px;padding:0 8px}
+ .steps{gap:2px}
+}
+@media(max-width:790px){
+ #tones{display:none}.piano{gap:5px}.volume{flex:1;gap:5px}.volume input{width:0;flex:1}.volume output{display:none}
+ .tools,.controls{flex-wrap:wrap}
+ .tools{gap:10px 14px;padding:12px 0}
+ .steps{gap:5px}
+ .readout{min-width:calc(100% - 150px)}
+ .listen,.speed{justify-content:space-around;flex:1}
+ .speed button,.listen button{padding:0 8px;flex:1}
+ .set{flex-basis:100%;order:3;justify-content:space-between}
+ .set button{flex:1}
+ .set span{display:inline}
+ .controls{gap:10px;padding:10px 0}
+ .window{min-width:695px}.staff{padding-inline:12px}
+}
+@media(max-width:530px){
+ .piano{padding:7px 0;gap:4px}.piano button{height:30px;font-size:12px;padding:0 6px;gap:4px}
+ .volume svg,#solo svg{display:none}#piano svg{width:15px;height:15px}
+ .harmony{gap:0}.harmony button{padding:0 2px}.harmony svg{width:15px}
+ #chord{font-size:14px;min-width:83px;gap:4px}#chord svg{width:10px;height:10px}
+ main{width:calc(100% - 20px)}
+ header{padding:18px 4px 9px}.brand{gap:8px}h1{font-size:19px}.logo{width:32px;height:32px}.logo svg{width:22px;height:22px}
+ header small{font-size:12px;gap:6px}.caption,.caption button{font-size:12px}.caption{padding:5px 2px}
+ .panel{border-radius:13px;padding:0 11px}.tools{gap:8px 10px;padding:10px 0}.steps{gap:3px}.steps #play{width:38px;height:38px}.steps button{width:27px}
+ .readout{min-width:calc(100% - 119px);font-size:12px;gap:9px}
+ .speed button,.listen button{min-width:0;font-size:12px;padding:0 6px;height:28px}
+ .listen,.speed{padding:2px;gap:0}
+ .jump,.loop{gap:4px;font-size:12px}input[type=number]{width:40px;font-size:14px}
+ .jump button{width:22px}.set span{display:none}
+ #loop{padding:0 6px;gap:4px;margin-right:1px}
+ .set button{height:28px;font-size:12px}
+ .controls{gap:8px}.dock{padding:5px 0}
+ #sheet{padding:3px 0;border-radius:12px}.staff{padding-block:6px}
+}
+@media(max-width:365px){
+ #piano svg,#chord svg{display:none}#chord{min-width:69px}.piano button{padding-inline:4px}.harmony button{padding-inline:1px}
+ .panel{padding:0 7px}.tools{gap:7px}.jump,.loop{gap:3px}
+ .speed button,.listen button{padding:0 4px}
+ .loop .unit,.jump button{display:none}
+}
+@media(max-height:540px) and (orientation:landscape){.dock{position:relative}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M3 13v3m4-7v10m4-14v18m4-13v9m4-12v14m4-9v5"/></svg></span><h1 id="title">跟唱练习</h1></div>
+  <small><span id="meter"></span><i></i><span id="tempo"></span>
+    <button id="chartOpen" aria-haspopup="dialog" title="查看双手钢琴谱，逐个试听开放式和弦"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9h4m-4 4h4m6-4h4m-4 4h4"/></svg>开放排列谱</button>
+  </small>
+</header>
+<section class="dock" id="dock" aria-label="试听控制">
+ <div class="panel">
+  <div class="tools">
+    <div class="steps">
+      <button id="prev" title="上一小节" aria-label="上一小节"><svg viewBox="0 0 24 24"><path d="M6 5v14m12-13-9 6 9 6z"/></svg></button>
+      <button id="play" title="播放或暂停（空格）" aria-label="播放" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="play" d="M7 4.5v15a1 1 0 0 0 1.55.83l12-7.5a1 1 0 0 0 0-1.66l-12-7.5A1 1 0 0 0 7 4.5Z"/><path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+      <button id="next" title="下一小节" aria-label="下一小节"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l9 6-9 6z"/></svg></button>
+    </div>
+    <div class="readout"><span id="time">0:00</span><input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="播放位置"><span id="duration">0:00</span></div>
+    <div class="listen" role="group" aria-label="试听声部">
+      <button data-track="vocal" aria-pressed="true">人声</button><button data-track="score" aria-pressed="false">谱音</button><button data-track="both" aria-pressed="false">合听</button>
+    </div>
+    <div class="speed" role="group" aria-label="播放速度">
+      <button data-speed="1" aria-pressed="true">原速</button><button data-speed="0.8" aria-pressed="false">0.8×</button><button data-speed="0.65" aria-pressed="false">0.65×</button>
+    </div>
+  </div>
+  <div class="piano" role="group" aria-label="钢琴柱式和弦">
+    <button id="piano" aria-pressed="true" title="加入或关闭钢琴柱式和弦"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16m6-16v16"/><path d="M9 5v8m6-8v8" stroke-width="3.5"/></svg>钢琴和弦</button>
+    <button id="solo" aria-pressed="false" title="单独播放钢琴，再点一次恢复原来的声部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="8" rx="2"/><rect x="16" y="12" width="5" height="8" rx="2"/></svg><span>只听钢琴</span></button>
+    <label class="volume" title="钢琴音量"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><input type="range" id="volume" min="0" max="100" value="80" aria-label="钢琴音量"><output for="volume" id="level">80%</output></label>
+    <div class="harmony">
+      <button id="backChord" aria-label="上一个和弦" title="上一个和弦"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <button id="chord" title="暂停跟唱，单独弹一次当前和弦"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v12l10-6z"/></svg><span id="symbol"></span><small id="register" hidden></small></button>
+      <button id="forwardChord" aria-label="下一个和弦" title="下一个和弦"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+    <span id="tones" aria-label="钢琴开放排列，分手音高"></span>
+  </div>
+  <div class="controls">
+    <form class="jump" id="jump"><label for="measure">第</label><input id="measure" type="number" min="1" value="1" aria-label="跳到小节" inputmode="numeric" required><span>小节</span><button type="submit" aria-label="跳转" title="跳到指定小节"><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></form>
+    <nav class="set" id="shortcuts" aria-label="重点小节"><span>直达</span></nav>
+    <div class="loop">
+      <button id="loop" aria-pressed="false" title="循环播放选定的起止小节"><svg viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 0 1 3-3h14l-3-3m4 10v2a3 3 0 0 1-3 3H4l3 3M20 6l-3 3M4 18l3-3"/></svg>循环</button>
+      <input id="from" type="number" min="1" value="1" aria-label="循环起始小节" inputmode="numeric"><span>至</span><input id="to" type="number" min="1" value="2" aria-label="循环结束小节（含）" inputmode="numeric"><span class="unit">小节</span>
+    </div>
+  </div>
+ </div>
+ <div id="message" role="alert" hidden></div>
+</section>
+<div class="caption">
+  <a id="scoreFile" download="跟唱练习-弹唱谱.pdf"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>弹唱谱 PDF</a>
+  <span>点音符从该处播放，点和弦名试听钢琴</span>
+  <button id="showPiano" aria-pressed="true" title="显示或收起双手钢琴谱"><span class="check"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></span>钢琴谱</button>
+  <button id="follow" aria-pressed="true"><span class="check"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></span>跟随播放</button>
+</div>
+<section id="sheet" aria-label="人声与钢琴弹唱谱"></section>
+</main>
+<dialog id="chart" aria-labelledby="chartTitle">
+ <div class="chartTop">
+  <strong id="chartTitle">开放排列谱</strong><span id="chartTip">点任意一格，试听双手和弦</span>
+  <a id="downloadChart" download="跟唱练习-钢琴开放排列.pdf">下载 PDF</a>
+  <button id="chartClose" aria-label="关闭手型谱" autofocus><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ </div>
+ <div class="chartScroll">
+  <p class="compactGuide">点手型试听。右手弹上谱表，左手弹下谱表，双手同时按下。C4 为中央 C。</p>
+  <div id="diagram"></div>
+ </div>
+</dialog>
+<script>
+'use strict';
+const data = __SONG__;
+const $ = id => document.getElementById(id);
+const rows = data.rows, nBars = data.starts.length-1;
+const clamp = (x,l,h) => Math.min(h,Math.max(l,x));
+function barAt(t){
+  let lo=0,hi=nBars;
+  while(lo<hi){
+    const mid=(lo+hi)>>1;
+    if(data.starts[mid]<=t+.001) lo=mid+1; else hi=mid;
+  }
+  return Math.max(1,lo);
+}
+const start = m => data.starts[m-1];
+const percent = x => (100*x)+'%';
+const timeLabel = t => Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const pressed = (button,on) => button.setAttribute('aria-pressed',String(on));
+const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+const audio = new Audio();
+let duration = data.duration, position = start(1), track = 'vocal', playbackSpeed = 1;
+let context, gains, ready = false, looping = false, follow = true, first = 1, last = Math.min(2,nBars);
+$('scoreFile').href='data:application/pdf;base64,'+data.scorePDF;
+let lastMark, activeRow, currentBar, frame, customRange = false;
+const changes=data.events, voices=new Set(), labels=[];
+let withPiano=true, solo=false, level=.8, pianoBuffer, audition, shown, scheduled=-1, pulse, previewToken=0;
+if(!data.piano){
+  withPiano=false;
+  document.querySelector('.piano').style.display='none';
+  $('chartOpen').style.display='none';
+  document.querySelector('.caption>span').textContent='点音符从该处播放';
+}
+const decoded=(async()=>{
+  if(!data.piano) return;
+  const offline=new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1,1,32000);
+  const bytes=Uint8Array.from(atob(data.piano),c=>c.charCodeAt(0));
+  pianoBuffer=await offline.decodeAudioData(bytes.buffer);
+  delete data.piano;
+})().catch(()=>report('钢琴音色载入失败，请用 Safari 或 Chrome 打开完整文件。'));
+if(data.title) $('title').textContent = document.title = data.title;
+$('tempo').textContent = Math.round(data.bpm)+' BPM';
+$('meter').textContent=data.meter+' 拍';
+$('seek').max=duration;
+$('duration').textContent=timeLabel(duration);
+$('scoreFile').download=data.title+'-弹唱谱.pdf';
+for(const id of ['measure','from','to']) $(id).max = nBars;
+function report(msg){
+  $('message').hidden = !msg;
+  $('message').textContent = msg;
+}
+function setMix(){
+  document.querySelectorAll('[data-track]').forEach(b=>pressed(b,!solo && b.dataset.track===track));
+  pressed($('piano'),solo || withPiano);
+  pressed($('solo'),solo);
+  $('solo').querySelector('span').textContent=solo?'退出独听':'只听钢琴';
+  $('level').textContent=$('volume').value+'%';
+  $('volume').setAttribute('aria-valuetext',$('level').textContent);
+  if(!gains) return;
+  const backing=withPiano && level>0;
+  const main=solo ? 0 : backing ? .77 : 1;
+  const balance=track==='both'?[.60*main,.60*main]:track==='vocal'?[main,0]:[0,main];
+  balance.push(solo ? level : backing ? .8*level : 0);
+  gains.forEach((node,i)=>node.gain.setTargetAtTime(balance[i],context.currentTime,.008));
+  if(audition) audition.env.gain.setTargetAtTime(level,context.currentTime,.008);
+}
+function setupAudio(){
+  if(!context){
+    context = new (window.AudioContext || window.webkitAudioContext)();
+    const source = context.createMediaElementSource(audio);
+    const split = context.createChannelSplitter(2);
+    source.connect(split);
+    gains = [0,1,2].map(i=>{
+      const gain = context.createGain();
+      gain.gain.value = 0;
+      if(i<2) split.connect(gain,i,0);
+      gain.connect(context.destination);
+      return gain;
+    });
+    setMix();
+  }
+  return context.resume();
+}
+function chordAt(t){
+  let lo=0,hi=changes.length;
+  while(lo<hi){
+    const mid=(lo+hi)>>1;
+    if(changes[mid].t<=t+.001) lo=mid+1; else hi=mid;
+  }
+  return lo-1;
+}
+const pretty=s=>s.replaceAll('#','♯').replaceAll('b','♭');
+const registerOf=e=>e && data.bank[e.voice]?.variant ? '·'+data.bank[e.voice].variant : '';
+function showChord(t){
+  const i=chordAt(t);
+  if(i===shown) return;
+  labels[shown]?.removeAttribute('aria-current');
+  labels[i]?.setAttribute('aria-current','true');
+  shown=i;
+  const name=changes[i]?.name, sound=data.bank[changes[i]?.voice], register=registerOf(changes[i]);
+  $('symbol').textContent=name?pretty(name):'—';
+  $('register').textContent=register;
+  $('register').hidden=!register;
+  $('tones').textContent=sound?'右  '+pretty(sound.right)+'\n左  '+pretty(sound.left):name?'停奏':'';
+  $('chord').disabled=!sound;
+  $('chord').setAttribute('aria-label',sound?'单独试听 '+name+' 和弦':name?'停奏':'前奏前');
+  $('backChord').disabled=i<=0;
+  $('forwardChord').disabled=i===changes.length-1;
+}
+// Each slice contains one simultaneous piano attack. Keep its natural pitch at every speed.
+function strike(i,when,offset,hold,manual=false){
+  const sample=data.bank[changes[i]?.voice];
+  if(!sample || offset>=sample.length || hold<=0) return;
+  const source=context.createBufferSource(), env=context.createGain();
+  const voice={source,env,when};
+  source.buffer=pianoBuffer;
+  source.connect(env).connect(manual?context.destination:gains[2]);
+  const vol=manual?level:1;
+  env.gain.setValueAtTime(offset>.02?0:vol,when);
+  env.gain.linearRampToValueAtTime(vol,when+.008);
+  const off=when+Math.min(hold,sample.length-offset);
+  env.gain.setTargetAtTime(0,off,manual ? .075 : .025);
+  source.start(when,sample.offset+offset);
+  source.stop(off+(manual ? .42 : .15));
+  source.onended=()=>{
+    voices.delete(voice);
+    source.disconnect();env.disconnect();
+    if(voice===audition){audition=null;$('chord').dataset.sounding='false';}
+  };
+  if(manual){audition=voice;$('chord').dataset.sounding='true';}
+  else voices.add(voice);
+}
+function silence(voice){
+  const now=context.currentTime;
+  if(voice.when>now){voice.source.stop(now);return;}
+  const g=voice.env.gain, value=g.value;
+  g.cancelScheduledValues(now);
+  g.setValueAtTime(value,now);
+  g.setTargetAtTime(0,now,.006);
+  voice.source.stop(now+.04);
+}
+function stopPreview(){
+  previewToken++;
+  if(audition) silence(audition);
+  audition=null;
+  $('chord').dataset.sounding='false';
+}
+function resetPiano(){
+  voices.forEach(silence);voices.clear();
+  scheduled=-1;
+}
+function schedulePiano(){
+  if(!pianoBuffer || !context || context.state!=='running' || audio.paused || audio.seeking || audio.readyState<3) return;
+  const time=audio.currentTime, now=context.currentTime;
+  const lookahead=document.hidden?1.5:.14;
+  for(let i=Math.max(scheduled+1,chordAt(time),0);i<changes.length;i++){
+    const t=changes[i].t, delta=(t-time)/playbackSpeed;
+    if(delta>lookahead || (looping && t>=start(last+1)-.001)) break;
+    // A seek inside a sustained chord resumes its decay instead of creating an extra beat.
+    const late=delta<-.045?-delta:0;
+    const end=changes[i+1]?.t ?? duration;
+    strike(i,now+Math.max(0,delta),late,(end-Math.max(time,t))/playbackSpeed);
+    scheduled=i;
+  }
+}
+async function auditionChord(i=shown){
+  if(!data.bank[changes[i]?.voice]) return;
+  audio.pause();resetPiano();stopPreview();
+  const token=previewToken;
+  if(!level) restoreLevel();
+  await Promise.all([setupAudio(),decoded]);
+  if(audio.paused && pianoBuffer && token===previewToken){
+    strike(i,context.currentTime,0,2.25,true);
+  }
+}
+function stepChord(direction){
+  const target=changes[shown+direction];
+  if(!target) return;
+  cue(target.m,target.t,false);
+  if(audio.paused) auditionChord();
+}
+function restoreLevel(){
+  if(!level){level=.8;$('volume').value=80;setMix();}
+}
+$('chord').onclick=()=>auditionChord();
+const cells=new Map();
+function selectCell(key){
+  for(const [k,b] of cells) pressed(b,k===key);
+}
+$('downloadChart').href='data:application/pdf;base64,'+data.chartPDF;
+$('downloadChart').download=data.title+'-钢琴开放排列.pdf';
+for(const [key,sample] of Object.entries(data.bank)){
+  const i=changes.findIndex(e=>e.voice===key), e=changes[i];
+  const b=document.createElement('button'), name=document.createElement('strong'), img=new Image();
+  name.textContent=pretty(e.name)+registerOf(e);
+  img.src=sample.img; img.alt='';
+  b.append(name,img);
+  for(const line of ['右  '+pretty(sample.right),'左  '+pretty(sample.left)]){
+    const label=document.createElement('span');
+    label.textContent=line;
+    b.append(label);
+  }
+  b.title='试听 '+name.textContent+'，首次出现在第 '+sample.bar+' 小节';
+  b.onclick=()=>{selectCell(key);auditionChord(i);};
+  $('diagram').append(b);
+  cells.set(key,b);
+}
+$('chartOpen').onclick=()=>{
+  audio.pause();stopPreview();
+  const key=changes[shown]?.voice;
+  selectCell(key);
+  $('chart').showModal();
+  const view=$('diagram').parentElement, cell=cells.get(key);
+  view.scrollTo(0,0);
+  if(cell) cell.scrollIntoView({block:'nearest',inline:'nearest'});
+};
+$('chartClose').onclick=()=>$('chart').close();
+$('chart').onclose=stopPreview;
+$('backChord').onclick=()=>stepChord(-1);
+$('forwardChord').onclick=()=>stepChord(1);
+$('piano').onclick=()=>{
+  withPiano=!(solo || withPiano);solo=false;
+  if(withPiano) restoreLevel();
+  stopPreview();setMix();
+};
+$('solo').onclick=()=>{
+  solo=!solo;
+  if(solo) restoreLevel();
+  setMix();
+};
+$('volume').oninput=e=>{
+  level=+e.target.value/100;
+  if(!solo) withPiano=level>0;
+  setMix();
+};
+function play(){
+  stopPreview();
+  if(audio.ended || position>=duration-.02) seekTo(looping?start(first):0);
+  if(looping && !inLoop(position)) seekTo(start(first));
+  if(pianoBuffer) report('');
+  try{
+    Promise.all([setupAudio(),audio.play()]).catch(error=>{
+      if(error.name!=='AbortError'){
+        audio.pause();
+        report('播放未成功，请用 Safari 或 Chrome 直接打开本地文件后重试。');
+      }
+    });
+  }catch(error){ report('当前浏览器不支持分轨试听，请用 Safari 或 Chrome 打开。'); }
+}
+function togglePlay(){ if(audio.paused) play(); else audio.pause(); }
+function playbackState(){
+  const running = !audio.paused;
+  pressed($('play'),running);
+  $('play').setAttribute('aria-label',running?'暂停':'播放');
+  cancelAnimationFrame(frame);
+  clearInterval(pulse);
+  if(running){tick();pulse=setInterval(schedulePiano,40);}
+  else resetPiano();
+}
+function inLoop(t){ return t>=start(first)-.002 && t<Math.min(duration,start(last+1)); }
+function tick(){
+  if(ready){
+    position=audio.currentTime;
+    if(looping && position>=start(last+1)) seekTo(start(first));
+    render();
+  }
+  if(!audio.paused) frame=requestAnimationFrame(tick);
+}
+function seekTo(t){
+  resetPiano();stopPreview();
+  position=clamp(t,0,duration);
+  if(ready) audio.currentTime=position;
+  render(true);
+}
+function cue(m,t=start(m),reset=true){
+  const span = customRange?last-first:1;
+  if(reset || !inLoop(t)) changeLoop(m,Math.min(m+span,nBars));
+  seekTo(t);
+}
+function jump(m){
+  m=clamp(Math.round(m)||1,1,nBars);
+  cue(m);
+  $('measure').value=m;
+}
+const pin = document.createElement('div');
+const band = document.createElement('div');
+const keys=[0,1].map(()=>{const k=document.createElement('div');k.className='keys';return k;});
+pin.className='pin'; band.className='bar';
+const marks = [];
+rows.forEach(row=>{
+  const staff = document.createElement('div');
+  const crop=document.createElement('div');
+  crop.className='window';
+  crop.style.setProperty('--vocal',row.w+' / '+row.split);
+  const line = document.createElement('div');
+  const img = new Image(row.w,row.h);
+  const chosen = document.createElement('div');
+  staff.className='staff'; line.className='line'; chosen.className='chosen'; chosen.hidden=true;
+  img.src=row.src; img.alt='第 '+row.a+' 至 '+row.b+' 小节'; img.draggable=false;
+  line.append(img,chosen); crop.append(line); staff.append(crop); $('sheet').append(staff);
+  row.line=line; row.staff=staff; row.chosen=chosen;
+  for(const [i,x,y,w,h] of row.hits){
+    const chord=changes[i], label=document.createElement('button');
+    label.className='hit';
+    label.disabled=!data.bank[chord.voice];
+    label.title=label.disabled?'停奏':'试听 '+chord.name;
+    label.setAttribute('aria-label','第 '+chord.m+' 小节，'+label.title);
+    Object.assign(label.style,{left:percent(x/row.w),top:percent(y/row.h),width:percent(w/row.w),height:percent(h/row.h)});
+    label.onclick=e=>{
+      e.stopPropagation();
+      audio.pause();
+      cue(chord.m,chord.t,false);
+      auditionChord();
+    };
+    labels[i]=label;
+    line.append(label);
+  }
+  for(const mark of row.marks) marks.push({...mark,row});
+  line.addEventListener('click',e=>{
+    const bounds=line.getBoundingClientRect();
+    const x=(e.clientX-bounds.left)*row.w/bounds.width;
+    const y=(e.clientY-bounds.top)*row.h/bounds.height;
+    let closest,dist=Infinity;
+    const piano=y>=row.split;
+    for(const p of piano?row.piano:row.marks){
+      const d=Math.abs(p.x-x) + (piano?0:p.y==null?row.w*.003:Math.min(row.w*.006,Math.abs(p.y-y)*.08));
+      if(d<dist){ closest=p;dist=d; }
+    }
+    if(closest){
+      cue(closest.m,closest.t,false);
+      if(audio.paused) play();
+    }
+  });
+});
+marks.sort((p,q)=>p.t-q.t || Number(p.y!=null)-Number(q.y!=null));
+function markAt(t){
+  let l=0,r=marks.length;
+  while(l<r){
+    const i=(l+r)>>1;
+    if(marks[i].t<=t+.001) l=i+1; else r=i;
+  }
+  return marks[l-1];
+}
+function focusNote(p,force){
+  const row=p.row, view=row.staff, box=view.getBoundingClientRect();
+  const top=Math.max(8,$('dock').getBoundingClientRect().bottom)+10;
+  const visibleSpace=innerHeight-top;
+  const anticipate=p.m===row.b && box.top>top+40 && box.bottom+box.height>innerHeight;
+  if(box.top<top-1 || box.bottom>innerHeight-12 || anticipate || (force && box.top>top+visibleSpace*.7)){
+    window.scrollBy({top:box.top-top-Math.min(14,Math.max(0,(visibleSpace-box.height)*.2)),behavior});
+  }
+  if(view.scrollWidth>view.clientWidth){
+    const x=row.line.getBoundingClientRect().left-box.left+(p.x/row.w)*row.line.clientWidth;
+    if(x<24 || x>view.clientWidth-40) view.scrollBy({left:x-view.clientWidth*.28,behavior});
+  }
+}
+function render(force=false){
+  showChord(position);
+  $('time').textContent=timeLabel(position);
+  $('seek').value=position;
+  $('seek').style.setProperty('--done',percent(position/duration));
+  const m=barAt(position);
+  if(currentBar!==m || force){
+    currentBar=m;
+    if(document.activeElement!==$('measure')) $('measure').value=m;
+    if(!looping && !customRange && !document.activeElement.closest('.loop') && (m!==first || last!==Math.min(nBars,m+1))) changeLoop(m,m+1);
+    for(const button of $('shortcuts').querySelectorAll('button')) button.setAttribute('aria-current',String(+button.dataset.bar===m));
+  }
+  const p=markAt(position);
+  if(p===lastMark && !force) return;
+  lastMark=p;
+  if(activeRow!==p?.row){
+    activeRow?.staff.classList.remove('active');
+    activeRow=p?.row; activeRow?.staff.classList.add('active');
+  }
+  if(!p){ band.remove();pin.remove();keys.forEach(el=>el.remove());return; }
+  const played=p.row.piano.findLast(q=>q.t<=position+.001);
+  keys.forEach((el,i)=>{
+    if(!played || played.silent){el.remove();return;}
+    const [x,y,h]=played.keys[i];
+    p.row.line.append(el);
+    Object.assign(el.style,{left:percent(x/p.row.w),top:percent(y/p.row.h),height:percent(h/p.row.h)});
+  });
+  p.row.line.append(band,pin);
+  pin.hidden=p.y==null;
+  pin.style.left=band.style.left=percent(p.x/p.row.w);
+  if(p.y!=null) pin.style.top=percent(p.y/p.row.h);
+  if(follow) focusNote(p,force);
+}
+function changeLoop(a,b){
+  first=clamp(Math.round(a),1,nBars); last=clamp(Math.round(b),first,nBars);
+  $('from').value=first; $('to').value=last;
+  for(const row of rows){
+    row.chosen.hidden=!looping || row.b<first || row.a>last;
+    if(row.chosen.hidden) continue;
+    const left=first<=row.a?0:row.bars[first-row.a-1]/row.w;
+    const right=last>=row.b?1:row.bars[last-row.a]/row.w;
+    row.chosen.style.left=percent(left);
+    row.chosen.style.right=percent(1-right);
+  }
+}
+function setLoop(on){
+  looping=on; pressed($('loop'),on);changeLoop(first,last);
+  if(on && !inLoop(position)) seekTo(start(first));
+}
+for(const m of data.shortcuts){
+  if(m>nBars) continue;
+  const button=document.createElement('button');
+  button.textContent=m;button.dataset.bar=m;button.title='第 '+m+' 小节';
+  button.addEventListener('click',()=>jump(m)); $('shortcuts').append(button);
+}
+for(const button of document.querySelectorAll('[data-track]')){
+  button.onclick=()=>{track=button.dataset.track;if(solo) withPiano=true;solo=false;setMix();};
+}
+for(const button of document.querySelectorAll('[data-speed]')){
+  button.onclick=()=>{
+    playbackSpeed=+button.dataset.speed;
+    audio.playbackRate=playbackSpeed;
+    resetPiano();schedulePiano();
+    document.querySelectorAll('[data-speed]').forEach(b=>pressed(b,b===button));
+  };
+}
+$('play').onclick=togglePlay;
+$('prev').onclick=()=>jump(currentBar-1);
+$('next').onclick=()=>jump(currentBar+1);
+$('jump').onsubmit=e=>{e.preventDefault();jump(+$('measure').value);$('measure').blur();};
+$('measure').onchange=()=>jump(+$('measure').value);
+$('measure').onfocus=e=>e.target.select();
+$('loop').onclick=()=>setLoop(!looping);
+for(const id of ['from','to']){
+  $(id).onfocus=e=>e.target.select();
+  $(id).onchange=()=>{
+    customRange=true;
+    let a=+$('from').value||first,b=+$('to').value||last;
+    if(a>b){ if(id==='from') b=a;else a=b; }
+    changeLoop(a,b);
+    if(looping) seekTo(start(first));
+  };
+  $(id).onkeydown=e=>{ if(e.key==='Enter') e.target.blur(); };
+}
+$('showPiano').onclick=()=>{
+  const hidden=$('sheet').classList.toggle('vocalOnly');
+  pressed($('showPiano'),!hidden);
+  if(follow) render(true);
+};
+$('follow').onclick=()=>{follow=!follow;pressed($('follow'),follow);if(follow) render(true);};
+$('seek').oninput=e=>{
+  const t=+e.target.value;
+  if(looping && !inLoop(t)) setLoop(false);
+  seekTo(t);
+};
+document.addEventListener('keydown',e=>{
+  if($('chart').open || e.target.closest('button,input') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if(e.code==='Space'){ e.preventDefault();if(!e.repeat) togglePlay(); }
+  if(e.key==='ArrowLeft' || e.key==='ArrowRight'){e.preventDefault();jump(currentBar+(e.key==='ArrowRight'?1:-1));}
+});
+audio.addEventListener('loadedmetadata',()=>{
+  ready=true;
+  if(Number.isFinite(audio.duration) && audio.duration>0) duration=audio.duration;
+  $('duration').textContent=timeLabel(duration);$('seek').max=duration;
+  audio.playbackRate=playbackSpeed;audio.currentTime=position;
+});
+audio.addEventListener('play',playbackState);
+audio.addEventListener('pause',playbackState);
+audio.addEventListener('waiting',resetPiano);
+audio.addEventListener('playing',schedulePiano);
+audio.addEventListener('seeked',schedulePiano);
+document.addEventListener('visibilitychange',schedulePiano);
+audio.addEventListener('timeupdate',()=>{
+  if(document.hidden && looping && audio.currentTime>=start(last+1)) seekTo(start(first));
+});
+audio.addEventListener('ended',()=>{if(looping){seekTo(start(first));play();}});
+audio.addEventListener('error',()=>report('无法读取内嵌音频，请用浏览器打开完整的 HTML 文件。'));
+audio.preservesPitch=true;
+audio.preload='auto';
+audio.src=data.vocal;
+changeLoop(first,last);render();
+</script>
+</body>
+</html>
